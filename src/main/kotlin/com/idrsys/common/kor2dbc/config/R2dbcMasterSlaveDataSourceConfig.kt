@@ -49,17 +49,22 @@ class R2dbcMasterSlaveDataSourceConfig(
     fun masterConnectionFactory(): ConnectionFactory = getConnectionFactory(databaseProperties.master)
 
     @Bean("slaveConnectionFactory")
-    fun slaveConnectionFactory(): ConnectionFactory = getConnectionFactory(databaseProperties.slave)
+    fun slaveConnectionFactory(): ConnectionFactory? =
+        if (customDatabaseProperties.readOnlyRouting && customDatabaseProperties.slave.enabled) {
+            databaseProperties.slave?.run {
+                getConnectionFactory(this)
+            }
+        } else null
 
     @Bean
     @Primary
     override fun connectionFactory(): ConnectionFactory {
-        return if (customDatabaseProperties.readOnlyRouting) {
+        return if (customDatabaseProperties.readOnlyRouting && customDatabaseProperties.slave.enabled && databaseProperties.slave != null) {
             val routingConnectionFactory = ReadWriteRoutingConnectionFactory()
             routingConnectionFactory.setTargetConnectionFactories(
                 mapOf<String, ConnectionFactory>(
                     ReadWriteRoutingConnectionFactory.MASTER to masterConnectionFactory(),
-                    ReadWriteRoutingConnectionFactory.SLAVE to slaveConnectionFactory()
+                    ReadWriteRoutingConnectionFactory.SLAVE to slaveConnectionFactory()!!
                 )
             )
             routingConnectionFactory.setDefaultTargetConnectionFactory(masterConnectionFactory())

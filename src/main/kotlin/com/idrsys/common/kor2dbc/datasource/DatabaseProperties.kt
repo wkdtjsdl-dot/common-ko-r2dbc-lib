@@ -4,7 +4,7 @@ import java.time.Duration
 
 data class DatabaseProperties(
     var master: R2dbcConnectionProperties = R2dbcConnectionProperties(),
-    var slave: R2dbcConnectionProperties = R2dbcConnectionProperties()
+    var slave: R2dbcConnectionProperties? = R2dbcConnectionProperties()
 )
 
 data class R2dbcConnectionProperties(

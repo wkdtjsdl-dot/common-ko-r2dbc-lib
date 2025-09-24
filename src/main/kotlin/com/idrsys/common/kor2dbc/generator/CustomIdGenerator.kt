@@ -17,7 +17,6 @@ annotation class UuidGeneratedId(val idFieldName: String = "id")
 /**
  * ID가 없는 엔티티에 대해 UUID를 ID로 생성하여 할당하는 제네릭 콜백
  */
-@Component
 class UuidIdGeneratorCallback<T : Any> : BeforeSaveCallback<T> {
     override fun onBeforeSave(entity: T, row: OutboundRow, table: SqlIdentifier): Publisher<T> = mono {
         try {
