@@ -22,7 +22,6 @@ import org.springframework.transaction.annotation.EnableTransactionManagement
 
 @Configuration
 @EnableTransactionManagement
-@Import(JsonConvertersConfig::class)
 class R2dbcMasterSlaveDataSourceConfig(
     private val databaseProperties: DatabaseProperties,
     private val customDatabaseProperties: CustomDatabaseProperties,
